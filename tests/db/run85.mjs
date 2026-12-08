@@ -44,5 +44,12 @@ const unread = async () => Number((await q("select count(*) n from notices where
 ok('alert waits while the rider is not picked up', (await unread()) === 1);
 await q("update matches set picked_up_at = now() where id=$1", [m1]);
 ok('picking the rider up clears the alert', (await unread()) === 0);
+await q("insert into tracking_tokens (token_hash, driver_id, expires_at) values (encode(sha256(convert_to('tok','UTF8')),'hex'), $1, now() + interval '1 hour')", [d]);
+await q("insert into notices (user_id, kind, title, body, match_id) values ($1,'ride_cancelled_by_rider','t','b',$2)", [d, m1]);
+const sent = async () => (await q("select public.driver_notice_alerts_token('tok') j"))[0].j.length;
+ok('trip on: the alert is sent', (await sent()) === 1);
+await db.exec("set session_replication_role = replica");
+await q("update trips set active = false where id=$1", [trip]);
+ok('trip switched off: nothing is sent', (await sent()) === 0);
 console.log(res.every(Boolean) ? 'ALL PASS' : 'SOME FAIL');
 process.exit(0);
