@@ -753,6 +753,17 @@ public class LocationService extends Service {
             String b = rpc("driver_notice_alerts_token", new JSONObject().put("p_token", token));
             if (b == null) return;   // no network, or an older database without this alert
             JSONArray a = new JSONArray(b);
+            // Remembered across restarts, so reopening the app never repeats an old alert. An alert the server no longer lists is removed.
+            android.content.SharedPreferences kept = getSharedPreferences("rs_alerts", MODE_PRIVATE);
+            cancelShown.addAll(kept.getStringSet("notices", new HashSet<String>()));
+            Set<String> live = new HashSet<>();
+            for (int i = 0; i < a.length(); i++) { JSONObject c = a.optJSONObject(i); if (c != null) live.add(c.optString("id")); }
+            for (String old : new java.util.ArrayList<>(cancelShown)) {
+                if (live.contains(old)) continue;
+                try { getSystemService(NotificationManager.class).cancel(idOf(ID_CANCEL, old)); } catch (Exception ignore) { }
+                cancelShown.remove(old);
+            }
+            kept.edit().putStringSet("notices", new HashSet<>(live)).apply();
             for (int i = 0; i < a.length(); i++) {
                 JSONObject c = a.optJSONObject(i);
                 if (c == null) continue;
