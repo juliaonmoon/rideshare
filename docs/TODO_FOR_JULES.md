@@ -61,6 +61,7 @@ Open https://supabase.com/dashboard/project/iivhfapvkseeomxtsrxf/sql/new, paste 
 | `supabase/migrations/082_im_here_alert_and_unreachable_message.sql` | The driver's phone is told when the rider taps I'm here or shares location; a rider asking a driver who cannot be located is told why; needs 062, 071 and 081 | **To run** |
 | `supabase/migrations/083_test_riders_mid_route.sql` | Made-up (sample) riders now wait in the middle of the trip (about 40% along, drop-off about 85%), not at the start; needs 039 | **To run** |
 | `supabase/migrations/084_start_trip_sticks.sql` | "Start trip" tapped before a rider is accepted now sticks; needs 081 | **To run** |
+| `supabase/migrations/085_old_rider_alerts_clear.sql` | Old "I'm here" / location alerts clear themselves at pickup or when the ride ends; needs 082 | **To run** |
 | `supabase/migrations/077_test_riders_follow_rules.sql` | Made-up (sample) test riders only send a request if it fits the trip by the same rules as a real rider (needs 042) | **To run** |
 | `supabase/migrations/076_alerts_skip_full_trips.sql` | The phone alert for a seat request is skipped when the trip is already full (needs 048) | **To run** |
 | `supabase/migrations/075_supersede_proposal_notices.sql` | A new pickup-time proposal replaces the older unread notices for that ride, and answering clears it (needs 053 and 063) | Ran |
